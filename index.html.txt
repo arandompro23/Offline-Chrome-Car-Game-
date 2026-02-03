@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- viewport-fit=cover allows background to bleed into the Dynamic Island area -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>Boulders & Clouds</title>
+    <!-- PWA Manifest Link -->
+    <link rel="manifest" href="manifest.json">
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background: #87CEEB; /* Sky color */
+            touch-action: none; /* Prevents zooming/scrolling while playing */
+        }
+        canvas { display: block; width: 100vw; height: 100vh; }
+
+        /* UI Container uses Safe Area Insets to avoid Dynamic Island */
+        #ui-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; /* Let clicks pass through to jump */
+            /* Pushes interactive elements away from edges & Island */
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .btn {
+            pointer-events: auto; background: rgba(0,0,0,0.5);
+            color: white; border: none; padding: 15px 25px;
+            font-size: 18px; border-radius: 10px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <div id="ui-layer">
+        <div style="display: flex; justify-content: space-between;">
+            <div id="score" style="color: white; font-family: sans-serif; font-size: 24px;">Score: 0</div>
+            <button class="btn" onclick="togglePause()">Pause</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Handles auto-scaling and rotation
+        function resize() {
+            canvas.width = window.innerWidth * window.devicePixelRatio;
+            canvas.height = window.innerHeight * window.devicePixelRatio;
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Universal Jump Support (Mouse, Keyboard, Tap)
+        function jump() { console.log("Jump Triggered!"); /* Add your jump logic here */ }
+        
+        window.addEventListener('keydown', (e) => { if(e.code === 'Space') jump(); });
+        window.addEventListener('mousedown', jump);
+        window.addEventListener('touchstart', (e) => {
+            // Prevent double-jumping from clicks and taps
+            if (e.target.tagName !== 'BUTTON') jump(); 
+        });
+
+        // Basic Game Loop
+        function draw() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            // Draw background (Sky/Boulders) here - it will fill the Island area
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // Register Service Worker for Offline Mode
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(() => console.log("Offline ready!"));
+        }
+    </script>
+</body>
+</html>
